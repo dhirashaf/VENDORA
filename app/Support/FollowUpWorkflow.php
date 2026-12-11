@@ -51,11 +51,12 @@ class FollowUpWorkflow
                 'due_date' => Carbon::today()->addDays(Settings::integer(Settings::FOLLOWUP_DUE_DAYS)),
                 'nc_category' => $this->weakestCategory($evaluation),
                 'nc_description' => sprintf(
-                    'Skor evaluasi %s periode %s = %s (di bawah standar %s).',
+                    'Skor evaluasi %s periode %s = %s (%s, di bawah batas Approved Vendor %s).',
                     $cycle->vendor->name,
                     $cycle->period_label,
                     number_format((float) $evaluation->total_weighted_score, 2, ',', '.'),
-                    number_format(Settings::decimal(Settings::RECOMMENDED_WITH_NOTES_MIN_SCORE), 2, ',', '.'),
+                    $evaluation->recommendation->label(),
+                    number_format(Settings::decimal(Settings::APPROVED_MIN_SCORE), 2, ',', '.'),
                 ),
                 'opened_at' => now(),
             ]);

@@ -52,6 +52,6 @@ test('the dashboard flags overdue and incomplete evaluations from the report sce
     $this->actingAs($vm)->get(route('dashboard', ['period' => '2026-S2', 'status' => 'overdue']))
         ->assertOk()
         ->assertSee('PT Logistindo')
-        ->assertSee('Engineering (belum)')
+        ->assertSee('General Affair (belum)')
         ->assertDontSee('PT Suryatama');
 });

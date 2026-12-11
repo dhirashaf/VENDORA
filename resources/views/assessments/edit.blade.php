@@ -77,7 +77,7 @@
                             @elseif ($isOwn || auth()->user()->can('view-all-evaluations'))
                                 <span>{{ $score ? $score->score.' - '.$scales->firstWhere('score', $score->score)?->label : '-' }}</span>
                             @else
-                                <span class="small text-muted"><i class="fas fa-user-lock"></i> Diisi {{ $item->assessor_department->label() }}</span>
+                                <span class="small text-muted"><i class="fas fa-user-lock"></i> Diisi {{ ($cycle->assignments->first(fn ($assigned) => $assigned->department->itemDepartment() === $item->assessor_department)?->department ?? $item->assessor_department)->label() }}</span>
                             @endif
                         </div>
                         <div class="col-md-3 d-flex align-items-center justify-content-between small">

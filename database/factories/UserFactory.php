@@ -67,6 +67,15 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function generalAffair(): static
+    {
+        return $this->state(fn () => [
+            'role_id' => $this->roleId(RoleCode::GeneralAffair),
+            'department' => Department::GeneralAffair,
+            'job_title' => 'Penilai General Affair',
+        ]);
+    }
+
     public function inactive(): static
     {
         return $this->state(fn () => ['is_active' => false]);

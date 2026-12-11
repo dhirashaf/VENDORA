@@ -25,7 +25,32 @@ test('form template follows the official structure of 7 categories, 14 items and
         ->and($form->categories->pluck('code')->all())->toBe(['A', 'B', 'C', 'D', 'E', 'F', 'G'])
         ->and($form->categories->flatMap->items)->toHaveCount(14)
         ->and((float) $form->categories->flatMap->items->sum('weight_pct'))->toBe(100.0)
-        ->and($form->categories->map(fn ($category) => (int) $category->items->sum('weight_pct'))->all())->toBe([18, 18, 14, 12, 14, 13, 11]);
+        ->and($form->categories->map(fn ($category) => (int) $category->items->sum('weight_pct'))->all())->toBe([18, 18, 15, 14, 15, 11, 9]);
+});
+
+test('form items are split per function as in the official form', function () {
+    $weights = FormTemplate::active()->items()->get()
+        ->groupBy(fn ($item) => $item->assessor_department->value)
+        ->map(fn ($items) => ['items' => $items->count(), 'weight' => (int) $items->sum('weight_pct')]);
+
+    expect($weights->all())->toEqualCanonicalizing([
+        'Engineering' => ['items' => 8, 'weight' => 65],
+        'Procurement' => ['items' => 1, 'weight' => 10],
+        'Finance' => ['items' => 1, 'weight' => 5],
+        'Vendor_Management' => ['items' => 4, 'weight' => 20],
+    ]);
+});
+
+test('the vendor management specialist fills the compliance and sustainability items', function () {
+    $cycle = createOpenCycle($this->actors);
+    $assignment = $cycle->assignments->firstWhere('department', Department::VendorManagement);
+
+    expect($assignment->assessor_id)->toBe($this->actors['vm']->id)
+        ->and($this->workflow->itemsFor($assignment)->map(fn ($item) => $item->category->code)->unique()->values()->all())->toBe(['F', 'G']);
+
+    $this->actingAs($this->actors['vm'])->get(route('assessments.edit', $assignment))
+        ->assertOk()
+        ->assertSee('Simpan Draf');
 });
 
 test('creating a cycle assigns one assessor per department and sends the forms', function () {
@@ -33,11 +58,11 @@ test('creating a cycle assigns one assessor per department and sends the forms',
 
     expect($cycle->status)->toBe(CycleStatus::Open)
         ->and($cycle->due_date->toDateString())->toBe(now()->addDays(14)->toDateString())
-        ->and($cycle->assignments)->toHaveCount(3)
+        ->and($cycle->assignments)->toHaveCount(4)
         ->and($cycle->assignments->every(fn ($assignment) => $assignment->sent_at !== null))->toBeTrue()
         ->and($cycle->evaluation->recommendation)->toBe(Recommendation::CannotBeCalculated);
 
-    Mail::assertSentCount(3);
+    Mail::assertSentCount(4);
 });
 
 test('a cycle starting in the future stays scheduled until its start date', function () {
@@ -106,11 +131,14 @@ test('uniform scores produce boundary totals', function (int $score, float $tota
 test('recommendation thresholds follow the configured boundaries', function (float $score, Recommendation $expected) {
     expect(ScoreCalculator::recommendationFor($score))->toBe($expected);
 })->with([
-    [2.49, Recommendation::NotRecommended],
-    [2.50, Recommendation::RecommendedWithNotes],
-    [2.51, Recommendation::RecommendedWithNotes],
-    [2.99, Recommendation::RecommendedWithNotes],
-    [3.00, Recommendation::Recommended],
+    [1.00, Recommendation::BlacklistReview],
+    [1.99, Recommendation::BlacklistReview],
+    [2.00, Recommendation::Conditional],
+    [2.79, Recommendation::Conditional],
+    [2.80, Recommendation::Approved],
+    [3.39, Recommendation::Approved],
+    [3.40, Recommendation::Preferred],
+    [4.00, Recommendation::Preferred],
 ]);
 
 test('dependency blocks submission for approval while assessors are pending', function () {
@@ -126,7 +154,7 @@ test('dependency blocks submission for approval while assessors are pending', fu
         ->and($cycle->evaluation->recommendation)->toBe(Recommendation::CannotBeCalculated);
 });
 
-test('approving a score below 2.50 opens a follow-up case automatically', function () {
+test('approving a score below 2.80 opens a follow-up case automatically', function () {
     $cycle = submitAllScores(createOpenCycle($this->actors), fn () => 2);
     $this->workflow->submitForApproval($cycle, $this->actors['vm']);
     $this->workflow->approve($cycle->refresh(), $this->actors['manager']);
@@ -135,18 +163,29 @@ test('approving a score below 2.50 opens a follow-up case automatically', functi
 
     expect($cycle->refresh()->status)->toBe(CycleStatus::Approved)
         ->and($cycle->evaluation->approved_by)->toBe($this->actors['manager']->id)
+        ->and($cycle->evaluation->recommendation)->toBe(Recommendation::Conditional)
         ->and($followUp)->not->toBeNull()
         ->and($followUp->statusHistory)->toHaveCount(1)
         ->and($followUp->due_date->toDateString())->toBe(now()->addDays(45)->toDateString());
 });
 
-test('approving a score of 2.50 or more does not open a follow-up', function () {
-    $cycle = submitAllScores(createOpenCycle($this->actors), fn (AssessmentItem $item) => $item->item_no % 2 === 1 ? 3 : 2);
+test('approving a score of 2.80 or more does not open a follow-up', function () {
+    $cycle = submitAllScores(createOpenCycle($this->actors), fn () => 3);
     $this->workflow->submitForApproval($cycle, $this->actors['vm']);
     $this->workflow->approve($cycle->refresh(), $this->actors['manager']);
 
-    expect((float) $cycle->evaluation->total_weighted_score)->toBeGreaterThanOrEqual(2.5)
+    expect((float) $cycle->evaluation->total_weighted_score)->toBe(3.0)
+        ->and($cycle->evaluation->recommendation)->toBe(Recommendation::Approved)
         ->and($cycle->evaluation->followUps()->exists())->toBeFalse();
+});
+
+test('approving a score below 2.00 is blacklist review and opens a follow-up', function () {
+    $cycle = submitAllScores(createOpenCycle($this->actors), fn () => 1);
+    $this->workflow->submitForApproval($cycle, $this->actors['vm']);
+    $this->workflow->approve($cycle->refresh(), $this->actors['manager']);
+
+    expect($cycle->evaluation->refresh()->recommendation)->toBe(Recommendation::BlacklistReview)
+        ->and($cycle->evaluation->followUps()->exists())->toBeTrue();
 });
 
 test('a submitted form can be reopened before approval and locks the result again', function () {

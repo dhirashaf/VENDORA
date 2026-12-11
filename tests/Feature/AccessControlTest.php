@@ -68,9 +68,9 @@ test('assessors only see cycles assigned to them on the dashboard', function () 
     $mine = createOpenCycle($this->actors);
     $otherAssessor = User::factory()->assessor(Department::Finance)->create();
     $others = app(EvaluationWorkflow::class)->createCycle(
-        Vendor::factory()->create(['name' => 'PT Bukan Milik Saya']),
+        Vendor::factory()->trade()->create(['name' => 'PT Bukan Milik Saya']),
         ['cycle_type' => 'Semester', 'period_label' => '2026-S2', 'start_date' => now()->toDateString()],
-        ['Finance' => $otherAssessor->id, 'Engineering' => $this->actors['assessors']['Engineering']->id, 'Procurement' => $this->actors['assessors']['Procurement']->id],
+        ['Finance' => $otherAssessor->id, 'Engineering' => $this->actors['assessors']['Engineering']->id, 'Procurement' => $this->actors['assessors']['Procurement']->id, 'Vendor_Management' => $this->actors['vm']->id],
         $this->actors['vm'],
     );
 

@@ -42,15 +42,12 @@ class ScoreCalculator
             return Recommendation::CannotBeCalculated;
         }
 
-        if ($totalWeightedScore >= Settings::decimal(Settings::RECOMMENDED_MIN_SCORE)) {
-            return Recommendation::Recommended;
-        }
-
-        if ($totalWeightedScore >= Settings::decimal(Settings::RECOMMENDED_WITH_NOTES_MIN_SCORE)) {
-            return Recommendation::RecommendedWithNotes;
-        }
-
-        return Recommendation::NotRecommended;
+        return match (true) {
+            $totalWeightedScore >= Settings::decimal(Settings::PREFERRED_MIN_SCORE) => Recommendation::Preferred,
+            $totalWeightedScore >= Settings::decimal(Settings::APPROVED_MIN_SCORE) => Recommendation::Approved,
+            $totalWeightedScore >= Settings::decimal(Settings::CONDITIONAL_MIN_SCORE) => Recommendation::Conditional,
+            default => Recommendation::BlacklistReview,
+        };
     }
 
     /**

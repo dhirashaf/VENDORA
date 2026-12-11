@@ -8,6 +8,7 @@ enum Department: string
     case Finance = 'Finance';
     case Engineering = 'Engineering';
     case Procurement = 'Procurement';
+    case GeneralAffair = 'General_Affair';
     case Other = 'Other';
 
     public function label(): string
@@ -17,8 +18,30 @@ enum Department: string
             self::Finance => 'Finance',
             self::Engineering => 'Engineering',
             self::Procurement => 'Procurement',
+            self::GeneralAffair => 'General Affair',
             self::Other => 'Lainnya',
         };
+    }
+
+    /**
+     * Fungsi penilai yang menilai item fungsi ini untuk jenis vendor tertentu:
+     * item Engineering pada vendor Non-Trade dinilai oleh General Affair.
+     */
+    public function assessorFor(VendorType $vendorType): self
+    {
+        return match (true) {
+            $this === self::Engineering && $vendorType === VendorType::NonTrade => self::GeneralAffair,
+            $this === self::GeneralAffair && $vendorType === VendorType::Trade => self::Engineering,
+            default => $this,
+        };
+    }
+
+    /**
+     * Fungsi pada kolom assessor_department form yang item-nya dinilai oleh fungsi penilai ini.
+     */
+    public function itemDepartment(): self
+    {
+        return $this === self::GeneralAffair ? self::Engineering : $this;
     }
 
     /**

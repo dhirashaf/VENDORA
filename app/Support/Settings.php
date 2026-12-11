@@ -14,9 +14,11 @@ class Settings
 
     public const ENFORCE_DEPENDENCY = 'enforce_dependency';
 
-    public const RECOMMENDED_MIN_SCORE = 'recommended_min_score';
+    public const PREFERRED_MIN_SCORE = 'preferred_min_score';
 
-    public const RECOMMENDED_WITH_NOTES_MIN_SCORE = 'recommended_with_notes_min_score';
+    public const APPROVED_MIN_SCORE = 'approved_min_score';
+
+    public const CONDITIONAL_MIN_SCORE = 'conditional_min_score';
 
     public const FOLLOWUP_DUE_DAYS = 'followup_due_days';
 
@@ -30,8 +32,9 @@ class Settings
         return [
             self::DEFAULT_SLA_DAYS => ['value' => '14', 'type' => 'integer', 'description' => 'Tenggat pengisian default (hari kalender) - FR-05'],
             self::ENFORCE_DEPENDENCY => ['value' => '1', 'type' => 'boolean', 'description' => 'Tahan status "evaluasi selesai" selama masih ada penilai yang belum submit - FR-09'],
-            self::RECOMMENDED_MIN_SCORE => ['value' => '3.00', 'type' => 'decimal', 'description' => 'Skor minimum (dari 4,00) untuk rekomendasi "Recommended"'],
-            self::RECOMMENDED_WITH_NOTES_MIN_SCORE => ['value' => '2.50', 'type' => 'decimal', 'description' => 'Skor minimum "Recommended dengan Catatan"; di bawahnya Not Recommended dan tindak lanjut dibuka otomatis'],
+            self::PREFERRED_MIN_SCORE => ['value' => '3.40', 'type' => 'decimal', 'description' => 'Skor minimum (dari 4,00) untuk Preferred Vendor (pencapaian 85%)'],
+            self::APPROVED_MIN_SCORE => ['value' => '2.80', 'type' => 'decimal', 'description' => 'Skor minimum Approved Vendor (pencapaian 70%); di bawahnya tindak lanjut dibuka otomatis'],
+            self::CONDITIONAL_MIN_SCORE => ['value' => '2.00', 'type' => 'decimal', 'description' => 'Skor minimum Conditional Vendor (pencapaian 50%); di bawahnya Blacklist/Review Vendor Status'],
             self::FOLLOWUP_DUE_DAYS => ['value' => '45', 'type' => 'integer', 'description' => 'Tenggat bawaan kasus tindak lanjut (hari)'],
             self::REMINDERS_ENABLED => ['value' => '1', 'type' => 'boolean', 'description' => 'Aktifkan pengiriman reminder terjadwal - FR-07'],
         ];

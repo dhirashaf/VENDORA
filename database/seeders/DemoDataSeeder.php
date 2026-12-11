@@ -133,6 +133,7 @@ class DemoDataSeeder extends Seeder
             ['Rina Kartika', 'rina@chakra.com', RoleCode::Assessor, Department::Engineering, 'Service Engineer'],
             ['Budi Santoso', 'budi@chakra.com', RoleCode::Assessor, Department::Procurement, 'Procurement Officer'],
             ['Laras Wulandari', 'laras@chakra.com', RoleCode::Assessor, Department::Finance, 'Finance Officer'],
+            ['Gita Permata', 'gita@chakra.com', RoleCode::GeneralAffair, Department::GeneralAffair, 'General Affair Supervisor'],
             ['Guest User', 'guest@chakra.com', RoleCode::User, Department::Other, 'Operasional'],
         ];
 
@@ -153,6 +154,8 @@ class DemoDataSeeder extends Seeder
             Department::Finance->value => User::query()->where('work_email', 'dimas@chakra.com')->value('id'),
             Department::Engineering->value => User::query()->where('work_email', 'rina@chakra.com')->value('id'),
             Department::Procurement->value => User::query()->where('work_email', 'budi@chakra.com')->value('id'),
+            Department::GeneralAffair->value => User::query()->where('work_email', 'gita@chakra.com')->value('id'),
+            Department::VendorManagement->value => $this->vm->id,
         ];
     }
 
@@ -235,6 +238,8 @@ class DemoDataSeeder extends Seeder
             'sla_days' => 14,
             'adhoc_reason' => $adhocReason,
         ], $this->assessors, $this->vm);
+
+        $skipDepartments = array_map(fn (Department $department): Department => $department->assessorFor($vendor->vendor_type), $skipDepartments);
 
         foreach ($cycle->assignments()->get() as $offset => $assignment) {
             $skipped = in_array($assignment->department, $skipDepartments, true);

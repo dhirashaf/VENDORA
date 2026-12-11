@@ -112,7 +112,7 @@
                             $pending = \App\Support\MonitoringReport::pendingDepartments($cycle);
                             $remaining = $cycle->remainingDays();
                             $myAssignment = $cycle->assignments->firstWhere('assessor_id', auth()->id());
-                            $belowStandard = $evaluation?->total_weighted_score !== null && (float) $evaluation->total_weighted_score < \App\Support\Settings::decimal(\App\Support\Settings::RECOMMENDED_WITH_NOTES_MIN_SCORE);
+                            $belowStandard = $evaluation?->total_weighted_score !== null && (float) $evaluation->total_weighted_score < \App\Support\Settings::decimal(\App\Support\Settings::APPROVED_MIN_SCORE);
                         @endphp
                         <tr>
                             <td>

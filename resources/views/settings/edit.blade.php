@@ -20,8 +20,10 @@
                         <small class="form-text text-muted">{{ $definitions[$key]['description'] }}</small>
                     </div>
                 @endforeach
-                @foreach ([Settings::RECOMMENDED_MIN_SCORE => 'Batas Recommended', Settings::RECOMMENDED_WITH_NOTES_MIN_SCORE => 'Batas Recommended dengan Catatan'] as $key => $label)
-                    <div class="col-md-3 form-group">
+            </div>
+            <div class="row">
+                @foreach ([Settings::PREFERRED_MIN_SCORE => 'Batas Preferred Vendor (85%)', Settings::APPROVED_MIN_SCORE => 'Batas Approved Vendor (70%)', Settings::CONDITIONAL_MIN_SCORE => 'Batas Conditional Vendor (50%)'] as $key => $label)
+                    <div class="col-md-4 form-group">
                         <label for="{{ $key }}">{{ $label }}</label>
                         <input id="{{ $key }}" type="number" step="0.01" min="1" max="4" name="{{ $key }}" class="form-control" value="{{ old($key, $values[$key]) }}" required>
                         <small class="form-text text-muted">{{ $definitions[$key]['description'] }}</small>
@@ -38,7 +40,7 @@
             </div>
             <div class="alert alert-light border small mt-3 mb-0">
                 <i class="fas fa-info-circle"></i> Dependency di sini bersifat administratif pada level proses evaluasi dan berbeda dari status blocking vendor (suspend/block ID) yang diputuskan melalui modul Tindak Lanjut sesuai SOP.
-                Batas rekomendasi masih berupa asumsi tim dan perlu dikonfirmasi terhadap form Excel resmi perusahaan.
+                Batas rekomendasi mengikuti Ringkasan Hasil form Vendor Performance Evaluation resmi (skala 4,00): pencapaian di bawah 70% (Conditional atau Blacklist/Review) membuka kasus tindak lanjut secara otomatis.
             </div>
         </div>
         <div class="card-footer d-flex justify-content-between">

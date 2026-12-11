@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Enums\CycleStatus;
 use App\Enums\CycleType;
 use App\Enums\EvaluationFrequency;
-use App\Enums\RoleCode;
 use App\Enums\VendorStatus;
 use App\Models\EvaluationCycle;
 use App\Models\User;
@@ -32,7 +31,7 @@ class CycleScheduler
     }
 
     /**
-     * Penilai bawaan per fungsi: pengguna aktif pertama berperan Penilai pada fungsi tersebut.
+     * Penilai bawaan per fungsi: pengguna aktif pertama yang dapat menilai pada fungsi tersebut.
      *
      * @return array<string, int>
      */
@@ -40,10 +39,11 @@ class CycleScheduler
     {
         return User::query()
             ->active()
-            ->withRole(RoleCode::Assessor)
+            ->assessors()
+            ->with('role')
             ->orderBy('id')
             ->get()
-            ->groupBy(fn (User $user): string => $user->department->value)
+            ->groupBy(fn (User $user): string => $user->assessorDepartment()->value)
             ->map(fn ($users): int => $users->first()->id)
             ->all();
     }

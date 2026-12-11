@@ -21,7 +21,7 @@
                         <select id="vendor_id" name="vendor_id" class="form-control select2" required>
                             <option value="">-- Pilih vendor --</option>
                             @foreach ($vendors as $vendor)
-                                <option value="{{ $vendor->id }}" data-frequency="{{ $vendor->evaluation_frequency->value }}" @selected((int) old('vendor_id', $selectedVendorId) === $vendor->id)>
+                                <option value="{{ $vendor->id }}" data-vendor-type="{{ $vendor->vendor_type->value }}" data-frequency="{{ $vendor->evaluation_frequency->value }}" @selected((int) old('vendor_id', $selectedVendorId) === $vendor->id)>
                                     {{ $vendor->vendor_code }} - {{ $vendor->name }} ({{ $vendor->vendor_type->label() }}, {{ $vendor->evaluation_frequency->label() }}){{ $vendor->status !== \App\Enums\VendorStatus::Active ? ' · '.$vendor->status->label() : '' }}
                                 </option>
                             @endforeach
@@ -67,8 +67,15 @@
                 <div class="card-header"><h3 class="card-title">Penugasan Penilai per Fungsi</h3></div>
                 <div class="card-body">
                     <p class="small text-muted">Item form dibagi per fungsi penilai berdasarkan kolom <code>assessor_department</code> pada form resmi.</p>
-                    @foreach ($departments as $department)
-                        <div class="form-group">
+                    <p class="small text-muted mb-3">Item fungsi Engineering dinilai oleh <strong>Engineering</strong> untuk vendor Trade dan oleh <strong>General Affair</strong> untuk vendor Non-Trade.</p>
+                    @php
+                        $allDepartments = $departmentsByVendorType->flatten()->unique()->sortBy(fn ($department) => array_search($department->itemDepartment(), \App\Enums\Department::cases(), true));
+                    @endphp
+                    @foreach ($allDepartments as $department)
+                        @php
+                            $vendorTypes = $departmentsByVendorType->filter(fn ($departments) => $departments->contains($department))->keys()->join(' ');
+                        @endphp
+                        <div class="form-group assessor-group" data-vendor-types="{{ $vendorTypes }}">
                             <label for="assessor_{{ $department->value }}">{{ $department->label() }} <span class="text-danger">*</span></label>
                             <select id="assessor_{{ $department->value }}" name="assessors[{{ $department->value }}]" class="form-control" required>
                                 <option value="">-- Pilih penilai --</option>
@@ -107,13 +114,22 @@
             }
         }
         $('#cycle_type, #start_date, #sla_days').on('change input', refresh);
+        function refreshAssessors() {
+            const vendorType = $('#vendor_id').find(':selected').data('vendor-type') || '{{ \App\Enums\VendorType::Trade->value }}';
+            $('.assessor-group').each(function () {
+                const applies = String($(this).data('vendor-types')).split(' ').includes(vendorType);
+                $(this).toggle(applies).find('select').prop('disabled', !applies).prop('required', applies);
+            });
+        }
         $('#vendor_id').on('change', function () {
+            refreshAssessors();
             const frequency = $(this).find(':selected').data('frequency');
             if (frequency && $('#cycle_type').val() !== 'Ad_hoc') {
                 $('#cycle_type').val(frequency).trigger('change');
             }
         });
         refresh();
+        refreshAssessors();
     });
 </script>
 @endpush

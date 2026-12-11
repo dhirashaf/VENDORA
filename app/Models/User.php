@@ -81,7 +81,25 @@ class User extends Authenticatable
 
     public function isAssessor(): bool
     {
-        return $this->hasRole(RoleCode::Assessor);
+        return $this->hasRole(...RoleCode::assessorRoles());
+    }
+
+    public function isGeneralAffair(): bool
+    {
+        return $this->hasRole(RoleCode::GeneralAffair);
+    }
+
+    /**
+     * Fungsi penilai pengguna: peran General Affair selalu menilai sebagai fungsi General Affair
+     * dan Vendor Management Specialist sebagai fungsi Vendor Management.
+     */
+    public function assessorDepartment(): Department
+    {
+        return match (true) {
+            $this->isGeneralAffair() => Department::GeneralAffair,
+            $this->isVmSpecialist() => Department::VendorManagement,
+            default => $this->department,
+        };
     }
 
     public function isPvmManager(): bool
@@ -95,6 +113,16 @@ class User extends Authenticatable
     public function scopeWithRole(Builder $query, RoleCode $role): void
     {
         $query->whereHas('role', fn (Builder $roleQuery) => $roleQuery->where('code', $role->value));
+    }
+
+    /**
+     * Pengguna yang dapat ditugaskan menilai (Penilai, General Affair, dan Vendor Management Specialist).
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeAssessors(Builder $query): void
+    {
+        $query->whereHas('role', fn (Builder $roleQuery) => $roleQuery->whereIn('code', array_map(fn (RoleCode $role): string => $role->value, RoleCode::assessorRoles())));
     }
 
     /**

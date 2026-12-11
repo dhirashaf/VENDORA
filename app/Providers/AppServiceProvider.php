@@ -69,7 +69,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('approve-decision', fn (User $user): bool => $user->hasRole($manager));
         Gate::define('export-reports', fn (User $user): bool => $user->hasRole($vm, $manager));
         Gate::define('view-audit-logs', fn (User $user): bool => $user->hasRole($vm, $manager));
-        Gate::define('fill-assessments', fn (User $user): bool => $user->hasRole(RoleCode::Assessor));
+        Gate::define('fill-assessments', fn (User $user): bool => $user->isAssessor());
 
         Gate::define('view-cycle', fn (User $user, EvaluationCycle $cycle): bool => $user->hasRole($vm, $manager, $consulted)
             || $cycle->assignments()->where('assessor_id', $user->id)->exists());
@@ -78,7 +78,7 @@ class AppServiceProvider extends ServiceProvider
             || $user->hasRole($vm, $manager));
 
         Gate::define('fill-assignment', fn (User $user, EvaluationAssignment $assignment): bool => $assignment->assessor_id === $user->id
-            && $user->hasRole(RoleCode::Assessor));
+            && $user->isAssessor());
 
         Gate::define('reopen-assignment', fn (User $user, EvaluationAssignment $assignment): bool => $assignment->assessor_id === $user->id
             || $user->hasRole($vm));

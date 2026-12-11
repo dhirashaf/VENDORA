@@ -112,13 +112,14 @@ class RecapController extends Controller
     }
 
     /**
-     * @return array{recommended: float, with_notes: float}
+     * @return array{preferred: float, approved: float, conditional: float}
      */
     private function thresholds(): array
     {
         return [
-            'recommended' => Settings::decimal(Settings::RECOMMENDED_MIN_SCORE),
-            'with_notes' => Settings::decimal(Settings::RECOMMENDED_WITH_NOTES_MIN_SCORE),
+            'preferred' => Settings::decimal(Settings::PREFERRED_MIN_SCORE),
+            'approved' => Settings::decimal(Settings::APPROVED_MIN_SCORE),
+            'conditional' => Settings::decimal(Settings::CONDITIONAL_MIN_SCORE),
         ];
     }
 }

@@ -37,19 +37,19 @@ function emailLogs(): Collection
 test('reminders fire exactly on H-7, H-3 and H-1 for every pending assessor', function (int $daysBefore, bool $expected) {
     $this->dispatcher->run($this->dueDate->copy()->subDays($daysBefore));
 
-    expect(emailLogs()->count())->toBe($expected ? 3 : 0);
+    expect(emailLogs()->count())->toBe($expected ? 4 : 0);
 
     if ($expected) {
         expect(emailLogs()->first()->rule->name)->toBe('Reminder H-'.$daysBefore);
-        Mail::assertSent(ReminderMessage::class, 3);
+        Mail::assertSent(ReminderMessage::class, 4);
     }
 })->with([[8, false], [7, true], [4, false], [3, true], [2, false], [1, true], [0, false]]);
 
 test('every reminder is delivered by email and in-app notification', function () {
     $this->dispatcher->run($this->dueDate->copy()->subDays(3));
 
-    expect(ReminderLog::query()->where('channel', Channel::InApp->value)->count())->toBe(3)
-        ->and(ReminderLog::query()->where('status', 'Sent')->count())->toBe(6);
+    expect(ReminderLog::query()->where('channel', Channel::InApp->value)->count())->toBe(4)
+        ->and(ReminderLog::query()->where('status', 'Sent')->count())->toBe(8);
 });
 
 test('submitted assessors no longer receive reminders', function () {
@@ -59,7 +59,7 @@ test('submitted assessors no longer receive reminders', function () {
     $this->dispatcher->run($this->dueDate->copy()->subDay());
 
     expect(emailLogs()->pluck('recipient_id')->all())->not->toContain($finance->assessor_id)
-        ->and(emailLogs())->toHaveCount(2);
+        ->and(emailLogs())->toHaveCount(3);
 });
 
 test('after the due date reminders repeat every 2 days and escalate to vendor management on H+3', function () {
@@ -87,7 +87,7 @@ test('overdue assignments are flagged and reminders are not duplicated on the sa
     $this->dispatcher->run($day);
     $this->dispatcher->run($day);
 
-    expect(emailLogs())->toHaveCount(3)
+    expect(emailLogs())->toHaveCount(4)
         ->and($this->cycle->assignments()->pluck('status')->unique()->all())->toBe([AssignmentStatus::Overdue]);
 });
 
@@ -118,7 +118,7 @@ test('reminder rules are configurable from the admin screen', function () {
 test('the artisan command processes reminders for a given date', function () {
     $this->artisan('reminders:dispatch', ['--date' => $this->dueDate->copy()->subDays(7)->toDateString()])
         ->assertSuccessful()
-        ->expectsOutputToContain('6 pesan terkirim');
+        ->expectsOutputToContain('8 pesan terkirim');
 });
 
 test('manual reminder button sends to the pending assessor and is audited', function () {

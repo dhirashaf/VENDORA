@@ -67,8 +67,12 @@ function seedEvaluationActors(): array
         $assessors[$department->value] = User::factory()->assessor($department)->create();
     }
 
+    $assessors[Department::GeneralAffair->value] = User::factory()->generalAffair()->create();
+    $vm = User::factory()->vmSpecialist()->create();
+    $assessors[Department::VendorManagement->value] = $vm;
+
     return [
-        'vm' => User::factory()->vmSpecialist()->create(),
+        'vm' => $vm,
         'manager' => User::factory()->pvmManager()->create(),
         'user' => User::factory()->create(),
         'assessors' => $assessors,
@@ -83,7 +87,7 @@ function seedEvaluationActors(): array
 function createOpenCycle(array $actors, ?Vendor $vendor = null, ?string $startDate = null): EvaluationCycle
 {
     return app(EvaluationWorkflow::class)->createCycle(
-        $vendor ?? Vendor::factory()->create(),
+        $vendor ?? Vendor::factory()->trade()->create(),
         ['cycle_type' => 'Semester', 'period_label' => '2026-S2', 'start_date' => $startDate ?? now()->toDateString(), 'sla_days' => 14],
         collect($actors['assessors'])->map->id->all(),
         $actors['vm'],

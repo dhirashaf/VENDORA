@@ -8,6 +8,7 @@ enum RoleCode: string
     case Assessor = 'ASSESSOR';
     case PvmManager = 'PVM_MANAGER';
     case User = 'USER';
+    case GeneralAffair = 'GENERAL_AFFAIR';
 
     public function label(): string
     {
@@ -16,7 +17,19 @@ enum RoleCode: string
             self::Assessor => 'Penilai',
             self::PvmManager => 'PVM Manager',
             self::User => 'User',
+            self::GeneralAffair => 'General Affair',
         };
+    }
+
+    /**
+     * Peran yang berhak mengisi form penilaian sesuai fungsinya; Vendor Management Specialist
+     * mengisi item kepatuhan, legalitas, dan keberlanjutan (kategori F dan G).
+     *
+     * @return list<self>
+     */
+    public static function assessorRoles(): array
+    {
+        return [self::Assessor, self::GeneralAffair, self::VmSpecialist];
     }
 
     /**

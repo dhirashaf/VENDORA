@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CycleStatus;
 use App\Enums\CycleType;
 use App\Enums\EvaluationFrequency;
-use App\Enums\RoleCode;
+use App\Enums\VendorType;
 use App\Models\EvaluationAssignment;
 use App\Models\EvaluationCycle;
 use App\Models\FormTemplate;
@@ -64,8 +64,10 @@ class CycleController extends Controller
         return view('cycles.create', [
             'vendors' => Vendor::query()->orderBy('name')->get(),
             'selectedVendorId' => $request->integer('vendor_id') ?: null,
-            'departments' => $formTemplate ? $this->workflow->requiredDepartments($formTemplate) : collect(),
-            'assessors' => User::query()->active()->withRole(RoleCode::Assessor)->orderBy('full_name')->get()->groupBy(fn (User $user): string => $user->department->value),
+            'departmentsByVendorType' => collect(VendorType::cases())->mapWithKeys(fn (VendorType $vendorType): array => [
+                $vendorType->value => $formTemplate ? $this->workflow->requiredDepartments($formTemplate, $vendorType) : collect(),
+            ]),
+            'assessors' => User::query()->active()->assessors()->with('role')->orderBy('full_name')->get()->groupBy(fn (User $user): string => $user->assessorDepartment()->value),
             'defaultAssessors' => CycleScheduler::defaultAssessors(),
             'defaultSlaDays' => Settings::integer(Settings::DEFAULT_SLA_DAYS),
             'formTemplate' => $formTemplate,

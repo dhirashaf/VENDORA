@@ -132,16 +132,16 @@ test('vendor history shows scores across periods', function () {
         ->assertSeeInOrder(['2026-S2', '4,00', '2026-S1', '3,00']);
 });
 
-test('settings validate that the notes threshold does not exceed the recommended threshold', function () {
+test('settings validate that recommendation thresholds are ordered', function () {
     $this->actingAs($this->actors['vm'])->put(route('settings.update'), [
-        'default_sla_days' => 14, 'followup_due_days' => 45, 'recommended_min_score' => 3, 'recommended_with_notes_min_score' => 3.5,
-    ])->assertSessionHasErrors('recommended_with_notes_min_score');
+        'default_sla_days' => 14, 'followup_due_days' => 45, 'preferred_min_score' => 3.4, 'approved_min_score' => 3.5, 'conditional_min_score' => 3.6,
+    ])->assertSessionHasErrors(['approved_min_score', 'conditional_min_score']);
 
     $this->actingAs($this->actors['vm'])->put(route('settings.update'), [
-        'default_sla_days' => 10, 'followup_due_days' => 30, 'recommended_min_score' => 3.2, 'recommended_with_notes_min_score' => 2.6, 'enforce_dependency' => '1',
+        'default_sla_days' => 10, 'followup_due_days' => 30, 'preferred_min_score' => 3.5, 'approved_min_score' => 2.9, 'conditional_min_score' => 2.1, 'enforce_dependency' => '1',
     ])->assertRedirect();
 
     expect(Settings::integer(Settings::DEFAULT_SLA_DAYS))->toBe(10)
-        ->and(Settings::decimal(Settings::RECOMMENDED_WITH_NOTES_MIN_SCORE))->toBe(2.6)
+        ->and(Settings::decimal(Settings::APPROVED_MIN_SCORE))->toBe(2.9)
         ->and(Settings::boolean(Settings::REMINDERS_ENABLED))->toBeFalse();
 });

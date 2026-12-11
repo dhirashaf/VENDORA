@@ -165,7 +165,7 @@
                                 @php $score = $scoresByItem->get($item->id); @endphp
                                 <tr>
                                     <td>{{ $item->item_no }}. {{ $item->description }}</td>
-                                    <td>{{ $item->assessor_department->label() }}</td>
+                                    <td>{{ ($cycle->assignments->first(fn ($assigned) => $assigned->department->itemDepartment() === $item->assessor_department)?->department ?? $item->assessor_department)->label() }}</td>
                                     <td class="text-right">{{ number_format((float) $item->weight_pct, 0) }}%</td>
                                     <td class="text-center">{{ $score?->score ?? '-' }}</td>
                                     <td class="text-right">{{ $score ? number_format((float) $score->weighted_score, 2, ',', '.') : '-' }}</td>

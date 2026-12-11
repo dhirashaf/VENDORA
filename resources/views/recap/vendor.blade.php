@@ -48,7 +48,7 @@
                     <p class="text-muted text-center py-5 mb-0">Belum ada evaluasi lengkap pada rentang ini.</p>
                 @else
                     <div style="height: 260px;"><canvas id="trend_chart" aria-label="Grafik tren skor" role="img"></canvas></div>
-                    <p class="small text-muted mb-0 mt-2">Garis putus-putus: batas Recommended {{ number_format($thresholds['recommended'], 2, ',', '.') }} dan batas tindak lanjut {{ number_format($thresholds['with_notes'], 2, ',', '.') }}.</p>
+                    <p class="small text-muted mb-0 mt-2">Garis putus-putus: batas Approved Vendor {{ number_format($thresholds['approved'], 2, ',', '.') }} (70%) yang sekaligus menjadi batas tindak lanjut.</p>
                 @endif
             </div>
         </div>
@@ -128,8 +128,7 @@
             labels: trend.map((row) => row.label),
             datasets: [
                 { label: 'Total weighted score', data: trend.map((row) => row.score), borderColor: series, backgroundColor: series, borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, tension: 0 },
-                thresholdLine({{ $thresholds['recommended'] }}, 'Batas Recommended'),
-                thresholdLine({{ $thresholds['with_notes'] }}, 'Batas tindak lanjut'),
+                thresholdLine({{ $thresholds['approved'] }}, 'Batas Approved Vendor / tindak lanjut'),
             ],
         },
         options: {

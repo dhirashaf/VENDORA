@@ -33,10 +33,11 @@ class ReferenceDataSeeder extends Seeder
     private function seedRoles(): void
     {
         $descriptions = [
-            RoleCode::VmSpecialist->value => 'Menyusun/compiler evaluasi sekaligus pengelola proses dan master data',
-            RoleCode::Assessor->value => 'Penilai Finance/Engineering/Procurement, mengisi item sesuai fungsinya',
+            RoleCode::VmSpecialist->value => 'Menyusun/compiler evaluasi, pengelola proses dan master data, sekaligus pengisi item kepatuhan, legalitas, dan keberlanjutan (kategori F dan G)',
+            RoleCode::Assessor->value => 'Penilai Finance/Engineering/Procurement, mengisi item sesuai fungsinya (Engineering sebagai fungsi pengguna vendor Trade)',
             RoleCode::PvmManager->value => 'Procurement & Vendor Management Manager, menyetujui hasil evaluasi dan keputusan vendor',
             RoleCode::User->value => 'Pihak yang dikonsultasikan/diinformasikan (RACI SOP)',
+            RoleCode::GeneralAffair->value => 'Penilai General Affair, mengisi item fungsi pengguna untuk vendor Non-Trade',
         ];
 
         foreach (RoleCode::cases() as $role) {
@@ -44,12 +45,21 @@ class ReferenceDataSeeder extends Seeder
         }
     }
 
-    private function seedFormTemplate(): void
+    /**
+     * Form Vendor Performance Evaluation v2.0: item kualitas, pengiriman, layanan, dan penanganan masalah
+     * (8 item, 65%) diisi fungsi pengguna (Engineering untuk Trade, General Affair untuk Non-Trade),
+     * kewajaran harga (10%) oleh Procurement, kesesuaian invoice (5%) oleh Finance, serta kepatuhan,
+     * legalitas, dan keberlanjutan (4 item, 20%) oleh Vendor Management. Versi lain dinonaktifkan,
+     * sedangkan siklus lama tetap memakai versi form saat siklus dibuat.
+     */
+    public function seedFormTemplate(): void
     {
         $formTemplate = FormTemplate::query()->updateOrCreate(
-            ['name' => 'Vendor Performance Evaluation', 'version' => 'v1.0'],
-            ['effective_date' => '2026-01-01', 'is_active' => true],
+            ['name' => 'Vendor Performance Evaluation', 'version' => 'v2.0'],
+            ['effective_date' => '2026-12-01', 'is_active' => true],
         );
+
+        FormTemplate::query()->whereKeyNot($formTemplate->id)->update(['is_active' => false]);
 
         $structure = [
             'A' => ['Kualitas Produk/Jasa', [
@@ -57,28 +67,28 @@ class ReferenceDataSeeder extends Seeder
                 [2, 'Konsistensi mutu dan tingkat reject', 10, Department::Engineering],
             ]],
             'B' => ['Pengiriman & Ketepatan Waktu', [
-                [3, 'Ketepatan waktu pengiriman', 10, Department::Procurement],
-                [4, 'Kesesuaian jumlah dan dokumen pengiriman', 8, Department::Procurement],
+                [3, 'Ketepatan waktu pengiriman', 10, Department::Engineering],
+                [4, 'Kesesuaian jumlah dan dokumen pengiriman', 8, Department::Engineering],
             ]],
             'C' => ['Harga & Ketentuan Pembayaran', [
-                [5, 'Daya saing harga', 8, Department::Finance],
-                [6, 'Kepatuhan pada ketentuan pembayaran', 6, Department::Finance],
+                [5, 'Kewajaran dan daya saing harga', 10, Department::Procurement],
+                [6, 'Kesesuaian invoice dengan kontrak/PO', 5, Department::Finance],
             ]],
             'D' => ['Layanan & Komunikasi', [
-                [7, 'Responsivitas dan kecepatan tanggapan', 6, Department::Procurement],
-                [8, 'Kualitas komunikasi dan koordinasi', 6, Department::Procurement],
+                [7, 'Responsivitas dan kecepatan tanggapan', 7, Department::Engineering],
+                [8, 'Kualitas komunikasi dan koordinasi', 7, Department::Engineering],
             ]],
             'E' => ['Penanganan Masalah', [
-                [9, 'Kecepatan penanganan keluhan/klaim', 7, Department::Engineering],
+                [9, 'Kecepatan penanganan keluhan/klaim', 8, Department::Engineering],
                 [10, 'Efektivitas tindakan perbaikan', 7, Department::Engineering],
             ]],
             'F' => ['Kepatuhan & Legalitas', [
-                [11, 'Kelengkapan dokumen legal dan perizinan', 7, Department::Finance],
-                [12, 'Kepatuhan terhadap kontrak dan regulasi', 6, Department::Finance],
+                [11, 'Kelengkapan dokumen legal dan perizinan', 6, Department::VendorManagement],
+                [12, 'Kepatuhan terhadap kontrak dan regulasi', 5, Department::VendorManagement],
             ]],
             'G' => ['Keberlanjutan & Tanggung Jawab Sosial', [
-                [13, 'Penerapan K3 dan pengelolaan lingkungan', 6, Department::Engineering],
-                [14, 'Tanggung jawab sosial dan etika bisnis', 5, Department::Procurement],
+                [13, 'Penerapan K3 dan pengelolaan lingkungan', 5, Department::VendorManagement],
+                [14, 'Tanggung jawab sosial dan etika bisnis', 4, Department::VendorManagement],
             ]],
         ];
 

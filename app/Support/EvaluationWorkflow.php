@@ -7,6 +7,7 @@ use App\Enums\CycleStatus;
 use App\Enums\CycleType;
 use App\Enums\Department;
 use App\Enums\Recommendation;
+use App\Enums\VendorType;
 use App\Models\AssessmentItem;
 use App\Models\Evaluation;
 use App\Models\EvaluationAssignment;
@@ -30,18 +31,23 @@ class EvaluationWorkflow
     ) {}
 
     /**
-     * Fungsi penilai yang dibutuhkan form (dari kolom assessor_department).
+     * Fungsi penilai yang dibutuhkan form (dari kolom assessor_department), diurutkan
+     * Finance, fungsi pengguna, Procurement, lalu Vendor Management.
+     * Untuk vendor Non-Trade, item Engineering dinilai oleh General Affair.
      *
      * @return Collection<int, Department>
      */
-    public function requiredDepartments(FormTemplate $formTemplate): Collection
+    public function requiredDepartments(FormTemplate $formTemplate, VendorType $vendorType = VendorType::Trade): Collection
     {
         return $formTemplate->items()
             ->where('assessment_items.is_active', true)
             ->get()
             ->pluck('assessor_department')
+            ->map(fn (Department $department): Department => $department->assessorFor($vendorType))
             ->unique()
-            ->sortBy(fn (Department $department): int => array_search($department, Department::cases(), true))
+            ->sortBy(fn (Department $department): int => $department === Department::VendorManagement
+                ? count(Department::cases())
+                : array_search($department->itemDepartment(), Department::cases(), true))
             ->values();
     }
 
@@ -55,7 +61,7 @@ class EvaluationWorkflow
             'vendor_id' => 'Belum ada form evaluasi aktif.',
         ]);
 
-        $departments = $this->requiredDepartments($formTemplate);
+        $departments = $this->requiredDepartments($formTemplate, $vendor->vendor_type);
         $missing = $departments->reject(fn (Department $department): bool => isset($assessorIds[$department->value]));
 
         if ($missing->isNotEmpty()) {
@@ -217,7 +223,7 @@ class EvaluationWorkflow
         return $assignment->cycle->formTemplate->items()
             ->with('category')
             ->where('assessment_items.is_active', true)
-            ->where('assessor_department', $assignment->department->value)
+            ->where('assessor_department', $assignment->department->itemDepartment()->value)
             ->orderBy('assessment_items.sort_order')
             ->get();
     }
@@ -347,7 +353,7 @@ class EvaluationWorkflow
         $cycle->update(['completed_at' => now()]);
         $this->transition($cycle, CycleStatus::Approved, $actor, AuditLogger::APPROVE);
 
-        if ($evaluation->recommendation === Recommendation::NotRecommended) {
+        if ($evaluation->recommendation->requiresFollowUp()) {
             $this->followUps->openFromEvaluation($evaluation, $actor);
         }
     }

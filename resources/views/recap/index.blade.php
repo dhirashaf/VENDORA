@@ -66,7 +66,7 @@
                         <td>{{ $cycle->vendor->name }}<br><small class="text-muted">{{ $cycle->vendor->vendor_code }}</small></td>
                         <td>{{ $cycle->vendor->vendor_type->label() }}</td>
                         <td><x-status-badge :status="$cycle->status" /></td>
-                        <td class="text-right font-weight-bold {{ $evaluation?->total_weighted_score !== null && (float) $evaluation->total_weighted_score < $thresholds['with_notes'] ? 'text-danger' : '' }}">
+                        <td class="text-right font-weight-bold {{ $evaluation?->total_weighted_score !== null && (float) $evaluation->total_weighted_score < $thresholds['approved'] ? 'text-danger' : '' }}">
                             {{ $evaluation?->total_weighted_score !== null ? number_format((float) $evaluation->total_weighted_score, 2, ',', '.') : 'belum dapat dihitung' }}
                         </td>
                         <td class="text-right">{{ $evaluation?->achievement_pct !== null ? number_format((float) $evaluation->achievement_pct, 2, ',', '.').'%' : '-' }}</td>
@@ -86,8 +86,9 @@
         </table>
     </div>
     <div class="card-footer small text-muted">
-        Weighted score = skor (1-4) × bobot item, dijumlahkan (maks 4,00). Rekomendasi: ≥ {{ number_format($thresholds['recommended'], 2, ',', '.') }} Recommended,
-        ≥ {{ number_format($thresholds['with_notes'], 2, ',', '.') }} Recommended dengan Catatan, di bawahnya Not Recommended. Batas dapat diubah pada Pengaturan Sistem.
+        Weighted score = skor (1-4) × bobot item, dijumlahkan (maks 4,00). Rekomendasi: ≥ {{ number_format($thresholds['preferred'], 2, ',', '.') }} (85%) Preferred Vendor,
+        ≥ {{ number_format($thresholds['approved'], 2, ',', '.') }} (70%) Approved Vendor, ≥ {{ number_format($thresholds['conditional'], 2, ',', '.') }} (50%) Conditional Vendor, di bawahnya Blacklist/Review Vendor.
+        Skor di bawah batas Approved Vendor membuka tindak lanjut otomatis. Batas dapat diubah pada Pengaturan Sistem.
     </div>
 </div>
 @endsection

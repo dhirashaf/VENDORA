@@ -71,6 +71,26 @@ class VendorController extends Controller
     }
 
     /**
+     * Hapus vendor hanya jika belum memiliki riwayat evaluasi, tindak lanjut, atau keputusan status,
+     * karena riwayat evaluasi tidak boleh hilang selama masa retensi (NFR-10).
+     */
+    public function destroy(Vendor $vendor): RedirectResponse
+    {
+        $hasHistory = $vendor->evaluationCycles()->exists()
+            || $vendor->followUps()->exists()
+            || $vendor->statusDecisions()->exists();
+
+        if ($hasHistory) {
+            return redirect()->route('vendors.index')->with('error', "Vendor {$vendor->name} tidak dapat dihapus karena sudah memiliki riwayat evaluasi atau tindak lanjut. Ubah statusnya bila vendor tidak lagi digunakan.");
+        }
+
+        AuditLogger::record(AuditLogger::DELETE, $vendor, $vendor->only(['vendor_code', 'name', 'vendor_type', 'vendor_category']));
+        $vendor->delete();
+
+        return redirect()->route('vendors.index')->with('success', "Vendor {$vendor->name} berhasil dihapus.");
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function validated(Request $request, ?Vendor $vendor = null): array

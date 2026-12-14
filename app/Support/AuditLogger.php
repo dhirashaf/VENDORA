@@ -16,6 +16,8 @@ class AuditLogger
 
     public const UPDATE = 'UPDATE';
 
+    public const DELETE = 'DELETE';
+
     public const SUBMIT = 'SUBMIT';
 
     public const STATUS_CHANGE = 'STATUS_CHANGE';

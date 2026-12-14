@@ -31,7 +31,7 @@ Route::middleware('auth')->group(function (): void {
 
     // Master data (VM Specialist)
     Route::middleware('permission:manage-master')->group(function (): void {
-        Route::resource('vendors', VendorController::class)->except(['show', 'destroy']);
+        Route::resource('vendors', VendorController::class)->except(['show']);
         Route::resource('users', UserController::class)->except(['show', 'destroy']);
         Route::get('/settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');

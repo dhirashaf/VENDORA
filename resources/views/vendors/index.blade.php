@@ -58,6 +58,11 @@
                                 <a href="{{ route('vendors.edit', $vendor) }}" class="btn btn-xs btn-outline-primary">Ubah</a>
                                 <a href="{{ route('recap.vendor', $vendor) }}" class="btn btn-xs btn-outline-secondary">Riwayat</a>
                                 <a href="{{ route('cycles.create', ['vendor_id' => $vendor->id]) }}" class="btn btn-xs btn-outline-info">Evaluasi ad-hoc</a>
+                                <form method="POST" action="{{ route('vendors.destroy', $vendor) }}" class="d-inline" data-confirm="Hapus vendor {{ $vendor->name }}? Tindakan ini tidak dapat dibatalkan.">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-xs btn-outline-danger" @disabled($vendor->evaluation_cycles_count > 0) title="{{ $vendor->evaluation_cycles_count > 0 ? 'Vendor dengan riwayat evaluasi tidak dapat dihapus' : 'Hapus vendor' }}">Hapus</button>
+                                </form>
                             </td>
                         </tr>
                     @empty
